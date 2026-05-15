@@ -1,28 +1,28 @@
-# 📡 Sentinel Phase 5: Active Network Reconnaissance
+# 📡 Sentinel Phase 5: Deep Network Reconnaissance & Port Scanner
 
 [![Python](https://img.shields.io/badge/Python-3.9+-blue.svg)](https://www.python.org/)
 [![Flask](https://img.shields.io/badge/Framework-Flask-lightgrey.svg)](https://flask.palletsprojects.com/)
 [![Networking](https://img.shields.io/badge/Security-Network_Recon-orange.svg)]()
 
 ## 🌌 The Sentinel Series (Phase 5)
-This project is the **fifth module** of the **Sentinel Cyber AI** architecture. Moving from passive analysis to active network interrogation, this microservice acts as an automated Penetration Testing tool.
+This project is the **fifth module** of the **Sentinel Cyber AI** architecture. Moving from passive analysis to active network interrogation, this microservice acts as an automated, high-speed Penetration Testing tool.
 
 1. ✅ Password Strength & Security Logic 
 2. ✅ Suspicious URL Detector (Machine Learning)
 3. ✅ Phishing Email Analyzer (NLP/Zero-Shot)
 4. ✅ Forensic Hash Identifier & Cracking Engine
-5. 👉 **Active Port Scanner & Recon Engine** (Current)
+5. 👉 **Deep Port Scanner & Recon Engine** (Current)
 
 ---
 
 ## 📝 Project Overview
-A custom-built, multi-threaded Port Scanner. Instead of relying on pre-built external tools like Nmap, this engine is built natively using Python's low-level `socket` library to actively probe network boundaries, identify exposed services, and calculate critical vulnerabilities.
+A custom-built, massively multi-threaded Port Scanner. Instead of relying on pre-built external tools like Nmap, this engine is built natively using Python's low-level `socket` library to actively probe network boundaries, identify exposed services, and calculate critical vulnerabilities across thousands of ports simultaneously.
 
 ### 🛡️ Core Features
-* **Raw Socket Networking:** Actively connects to IPv4 addresses using low-level TCP handshakes.
-* **Asynchronous Multi-threading:** Utilizes `ThreadPoolExecutor` to scan multiple ports simultaneously, reducing scan times from minutes to seconds.
-* **Service Fingerprinting:** Maps open raw ports (e.g., 3389, 21, 22) to their corresponding enterprise services (RDP, FTP, SSH).
-* **Automated Risk Assessment:** Flags high-risk vulnerabilities (like exposed Telnet or RDP) automatically.
+* **Massive Concurrency:** Utilizes a 50-worker `ThreadPoolExecutor` to perform high-speed asynchronous scanning, capable of hammering thousands of ports in seconds.
+* **Dynamic Range Targeting:** Allows users to specify custom scanning parameters (e.g., Well-Known Ports 1-1024, or a Full Scan up to 65535).
+* **OS-Level Service Fingerprinting:** Dynamically queries the operating system registry (`socket.getservbyport`) to translate raw port numbers into human-readable services (e.g., EPMAP, MICROSOFT-DS).
+* **Automated Risk Assessment:** Flags high-risk vulnerabilities (like exposed SMB, Telnet, or RDP) automatically.
 * **REST API Encapsulation:** Wrapped in a Flask endpoint on Port 5003 for distributed architecture integration.
 
 ---
