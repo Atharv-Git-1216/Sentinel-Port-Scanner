@@ -1,78 +1,73 @@
 import socket
 from concurrent.futures import ThreadPoolExecutor
 
-print("📡 Booting up Sentinel Phase 5: Active Network Reconnaissance...")
+print("📡 Booting up Sentinel Phase 5: Deep Network Reconnaissance...")
 
-# A dictionary of the most critical ports to check
-COMMON_PORTS = {
-    21: "FTP (File Transfer)",
-    22: "SSH (Secure Shell)",
-    23: "Telnet (Unencrypted Admin)",
-    25: "SMTP (Email)",
-    53: "DNS (Domain Name System)",
-    80: "HTTP (Web Traffic)",
-    110: "POP3 (Email)",
-    143: "IMAP (Email)",
-    443: "HTTPS (Secure Web)",
-    3306: "MySQL (Database)",
-    3389: "RDP (Remote Desktop)",
-    5003: "Sentinel Phase 5 API",
-    8080: "HTTP Alternate"
-    
-}
+def get_service_name(port):
+    """Dynamically asks the OS for the official service name of a port."""
+    try:
+        return socket.getservbyport(port)
+    except OSError:
+        return "Unknown Service"
 
 def scan_port(target_ip, port):
     """Attempts to connect to a single port."""
     try:
-        # Create a raw network socket (IPv4, TCP)
         sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
-        # 1-second timeout so it doesn't hang forever on closed ports
-        sock.settimeout(1.0) 
+        # Reduced timeout to 0.5s. When scanning 1000s of ports, 1s is too slow!
+        sock.settimeout(0.5) 
         
-        # connect_ex returns 0 if the connection was successful (port is open)
         result = sock.connect_ex((target_ip, port))
         sock.close()
         
         if result == 0:
-            return port, True
-        return port, False
+            service_name = get_service_name(port)
+            return port, True, service_name
+        return port, False, None
     except Exception:
-        return port, False
+        return port, False, None
 
-def run_scanner(target):
+def run_scanner(target, start_port=1, end_port=1024):
+    """
+    Scans a range of ports. Defaults to 1-1024 (Well-Known Ports) 
+    if the user doesn't specify.
+    """
     open_ports = []
     
     try:
-        # Resolve the domain name (like scanme.nmap.org) into a raw IP
         target_ip = socket.gethostbyname(target)
     except socket.gaierror:
         return {"error": f"Hostname '{target}' could not be resolved."}
 
-    print(f"\n🔍 Commencing scan on {target} ({target_ip})...")
+    print(f"\n🔍 Commencing Deep Scan on {target} ({target_ip})...")
+    print(f"🎯 Target Range: Ports {start_port} to {end_port}")
     
-    # Use 10 "workers" to scan multiple ports simultaneously
-    with ThreadPoolExecutor(max_workers=10) as executor:
-        # Launch a scan for every port in our dictionary
-        futures = [executor.submit(scan_port, target_ip, port) for port in COMMON_PORTS.keys()]
+    # Increased workers to 50 for much faster mass-scanning
+    with ThreadPoolExecutor(max_workers=50) as executor:
+        # Create a list of futures for the custom range
+        futures = [executor.submit(scan_port, target_ip, port) for port in range(start_port, end_port + 1)]
         
         for future in futures:
-            port, is_open = future.result()
+            port, is_open, service = future.result()
             if is_open:
-                open_ports.append({"port": port, "service": COMMON_PORTS[port]})
-                print(f"  [+] Port {port} is OPEN ({COMMON_PORTS[port]})")
+                # Format the service name nicely
+                service_display = service.upper() if service else "UNKNOWN"
+                open_ports.append({"port": port, "service": service_display})
+                print(f"  [+] Port {port} is OPEN ({service_display})")
 
-    # Calculate basic vulnerability risk
+    # Risk Assessment Logic
     risk_level = "LOW"
-    critical_ports = [21, 23, 3389] # FTP, Telnet, RDP are high risk if exposed
+    critical_ports = [21, 23, 3389, 445, 139] # Added SMB ports (445, 139) used in ransomware attacks
     
     for p in open_ports:
         if p['port'] in critical_ports:
-            risk_level = "HIGH (Critical Management Ports Exposed)"
+            risk_level = "HIGH (Critical Management or File Sharing Ports Exposed)"
             break
 
     return {
         "target": target,
         "resolved_ip": target_ip,
+        "ports_scanned": f"{start_port}-{end_port}",
         "total_open": len(open_ports),
         "open_ports": open_ports,
         "risk_assessment": risk_level
